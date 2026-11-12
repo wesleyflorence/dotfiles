@@ -1,24 +1,27 @@
-local lsp_attach = function(client, bufnr)
-  local opts = {buffer = bufnr}
+-- LSP setup for Neovim 0.11+ / mason-lspconfig v2.
+-- mason-lspconfig v2 dropped `handlers`; servers are configured with
+-- vim.lsp.config() and auto-enabled by mason-lspconfig once installed.
 
-  -- Enable inlay hints by default
-  if client.server_capabilities.inlayHintProvider then
-    vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
-  end
+-- Keymaps on attach (replaces the old on_attach)
+vim.api.nvim_create_autocmd("LspAttach", {
+  group = vim.api.nvim_create_augroup("user_lsp_attach", { clear = true }),
+  callback = function(args)
+    local client = vim.lsp.get_client_by_id(args.data.client_id)
+    local bufnr = args.buf
+    local opts = { buffer = bufnr }
 
-  vim.keymap.set('n', 'K', '<cmd>lua vim.lsp.buf.hover()<cr>', opts)
-  vim.keymap.set('n', 'gd', '<cmd>lua vim.lsp.buf.definition()<cr>', opts)
-  vim.keymap.set('n', 'gD', '<cmd>lua vim.lsp.buf.declaration()<cr>', opts)
-  vim.keymap.set('n', 'gi', '<cmd>lua vim.lsp.buf.implementation()<cr>', opts)
-  vim.keymap.set('n', 'go', '<cmd>lua vim.lsp.buf.type_definition()<cr>', opts)
-  vim.keymap.set('n', 'gr', '<cmd>lua vim.lsp.buf.references()<cr>', opts)
-  vim.keymap.set('n', 'gs', '<cmd>lua vim.lsp.buf.signature_help()<cr>', opts)
-  -- vim.keymap.set('n', '<F2>', '<cmd>lua vim.lsp.buf.rename()<cr>', opts)
-  -- vim.keymap.set({'n', 'x'}, '<F3>', '<cmd>lua vim.lsp.buf.format({async = true})<cr>', opts)
-  -- vim.keymap.set('n', '<F4>', '<cmd>lua vim.lsp.buf.code_action()<cr>', opts)
-end
+    if client and client:supports_method("textDocument/inlayHint") then
+      vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
+    end
 
--- Set up diagnostics with signs
+    -- Core defaults cover the rest: K hover, grn rename, gra code action,
+    -- grr references, gri implementation, grt type def, gO symbols,
+    -- <C-s> signature help (insert), [d / ]d diagnostics.
+    vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
+    vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
+  end,
+})
+
 vim.diagnostic.config({
   signs = true,
   virtual_text = true,
@@ -29,18 +32,47 @@ vim.diagnostic.config({
     focusable = false,
     style = "minimal",
     border = "rounded",
-    source = "always",
+    source = true,
     header = "",
     prefix = "",
   },
 })
 
--- Set up LSP capabilities
-local capabilities = vim.lsp.protocol.make_client_capabilities()
-capabilities = require('cmp_nvim_lsp').default_capabilities(capabilities)
+-- Defaults applied to every server
+vim.lsp.config("*", {
+  capabilities = require("cmp_nvim_lsp").default_capabilities(),
+})
 
-require('mason').setup({})
-require('mason-lspconfig').setup({
+-- Pyright: prefer the project's .venv if there is one
+vim.lsp.config("pyright", {
+  before_init = function(_, config)
+    local root = config.root_dir or vim.fn.getcwd()
+    local path = root .. "/.venv/bin/python"
+    if vim.fn.filereadable(path) == 1 then
+      config.settings.python = config.settings.python or {}
+      config.settings.python.pythonPath = path
+    end
+  end,
+  settings = {
+    python = {
+      analysis = {
+        autoSearchPaths = true,
+        useLibraryCodeForTypes = true,
+        diagnosticMode = "workspace",
+      },
+    },
+  },
+})
+
+-- Let pyright own hover; ruff is for lint/format/code actions
+vim.lsp.config("ruff", {
+  on_attach = function(client)
+    client.server_capabilities.hoverProvider = false
+  end,
+})
+
+require("mason").setup({})
+require("mason-lspconfig").setup({
   ensure_installed = {
     "gopls",
     "cssls",
@@ -54,7 +86,7 @@ require('mason-lspconfig').setup({
     "lua_ls",
     "tflint",
     "terraformls",
-    "tsserver", -- TypeScript/JavaScript
+    "ts_ls", -- TypeScript/JavaScript (renamed from tsserver)
     "pyright",
     "ruff",
     "yamlls",
@@ -65,52 +97,20 @@ require('mason-lspconfig').setup({
     "kotlin_language_server",
     "templ",
   },
-  handlers = {
-    function(server_name)
-      require('lspconfig')[server_name].setup({
-        on_attach = lsp_attach,
-        capabilities = capabilities,
-      })
-    end,
-
-    jdtls = function() end, -- Use jdtls ftplugin
-
-    -- Use venv for pyright
-    pyright = function()
-      require('lspconfig').pyright.setup({
-        on_attach = lsp_attach,
-        capabilities = capabilities,
-        before_init = function(_, config)
-          local path = vim.fn.getcwd() .. '/.venv/bin/python'
-          if vim.fn.filereadable(path) == 1 then
-            config.settings.python.pythonPath = path
-          end
-        end,
-        settings = {
-          python = {
-            analysis = {
-              autoSearchPaths = true,
-              useLibraryCodeForTypes = true,
-              diagnosticMode = 'workspace',
-            },
-          },
-        },
-      })
-    end,
-  }
+  automatic_enable = {
+    exclude = { "jdtls" }, -- started by ftplugin/java.lua via nvim-jdtls
+  },
 })
 
-local cmp = require('cmp')
+local cmp = require("cmp")
 local lspkind = require("lspkind")
 
 cmp.setup({
   sources = {
-    { name = "copilot", group_index = 2 },
-    { name = 'nvim_lsp', group_index = 2 },
+    { name = "nvim_lsp" },
   },
   snippet = {
     expand = function(args)
-      -- You need Neovim v0.10 to use vim.snippet
       vim.snippet.expand(args.body)
     end,
   },
@@ -118,22 +118,21 @@ cmp.setup({
     format = lspkind.cmp_format({
       mode = "symbol",
       max_width = 50,
-      symbol_map = { Copilot = "" }
-    })
+    }),
   },
   mapping = cmp.mapping.preset.insert({
     -- `Enter` key to confirm completion, Apparently `C-y` is canoncial vim, might try later
-    ['<CR>'] = cmp.mapping.confirm({select = true}),
+    ["<CR>"] = cmp.mapping.confirm({ select = true }),
 
     -- Ctrl+Space to trigger completion menu
-    ['<C-Space>'] = cmp.mapping.complete(),
+    ["<C-Space>"] = cmp.mapping.complete(),
 
     -- Back to tab, maybe try `C-n` and `C-p` Later
-    ['<Tab>'] = cmp.mapping.select_next_item(),
-    ['<S-Tab>'] = cmp.mapping.select_prev_item()
+    ["<Tab>"] = cmp.mapping.select_next_item(),
+    ["<S-Tab>"] = cmp.mapping.select_prev_item(),
   }),
   window = {
     completion = cmp.config.window.bordered(),
     documentation = cmp.config.window.bordered(),
-  }
+  },
 })

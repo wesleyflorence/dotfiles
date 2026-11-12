@@ -1,73 +1,42 @@
-M = {}
-local opts = { noremap = true, silent = true }
-
--- Shorten function name
-local keymap = vim.api.nvim_set_keymap
-
---Remap space as leader key
-keymap("", "<Space>", "<Nop>", opts)
+-- Leader must be set before lazy.nvim loads plugins
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
--- Modes
---   normal_mode = "n",
---   insert_mode = "i",
---   visual_mode = "v",
---   visual_block_mode = "x",
---   term_mode = "t",
---   command_mode = "c",
+local map = vim.keymap.set
+map("", "<Space>", "<Nop>")
 
--- Normal --
--- Better window navigation
-keymap("n", "<C-h>", "<C-w>h", opts)
-keymap("n", "<C-j>", "<C-w>j", opts)
-keymap("n", "<C-k>", "<C-w>k", opts)
-keymap("n", "<C-l>", "<C-w>l", opts)
+-- Window navigation
+map("n", "<C-h>", "<C-w>h")
+map("n", "<C-j>", "<C-w>j")
+map("n", "<C-k>", "<C-w>k")
+map("n", "<C-l>", "<C-w>l")
 
 -- Resize with arrows
-keymap("n", "<C-Up>", ":resize -2<CR>", opts)
-keymap("n", "<C-Down>", ":resize +2<CR>", opts)
-keymap("n", "<C-Left>", ":vertical resize -2<CR>", opts)
-keymap("n", "<C-Right>", ":vertical resize +2<CR>", opts)
+map("n", "<C-Up>", "<cmd>resize -2<cr>")
+map("n", "<C-Down>", "<cmd>resize +2<cr>")
+map("n", "<C-Left>", "<cmd>vertical resize -2<cr>")
+map("n", "<C-Right>", "<cmd>vertical resize +2<cr>")
 
--- Navigate buffers
-keymap("n", "<S-l>", ":bnext<CR>", opts)
-keymap("n", "<S-h>", ":bprevious<CR>", opts)
+-- Buffers
+map("n", "<S-l>", "<cmd>bnext<cr>")
+map("n", "<S-h>", "<cmd>bprevious<cr>")
 
--- Scroll centered
-keymap("n", "<C-u>", "<C-u>zz", opts)
-keymap("n", "<C-d>", "<C-d>zz", opts)
+-- Keep scrolling / search results centered
+map("n", "<C-u>", "<C-u>zz")
+map("n", "<C-d>", "<C-d>zz")
+map("n", "n", "nzzzv")
+map("n", "N", "Nzzzv")
 
--- Search centered
-keymap("n", "n", "nzzzv", opts)
-keymap("n", "N", "Nzzzv", opts)
+-- Stay in visual mode when indenting
+map("v", "<", "<gv")
+map("v", ">", ">gv")
 
--- Open
-keymap("n", "gx", [[:execute '!open ' . shellescape(expand('<cfile>'), 1)<CR>]], opts)
+-- Move selected lines
+map("v", "J", ":m '>+1<cr>gv=gv", { silent = true })
+map("v", "K", ":m '<-2<cr>gv=gv", { silent = true })
 
--- Visual --
--- Stay in indent mode
-keymap("v", "<", "<gv", opts)
-keymap("v", ">", ">gv", opts)
+-- Paste over selection without clobbering the register
+map("x", "p", '"_dP')
 
--- Move text up and down
-keymap("v", "J", ":m '>+1<CR>gv=gv", opts)
-keymap("v", "K", ":m '<-2<CR>gv=gv", opts)
-
--- Paste doesnt copy deleted text into clipboard
-keymap("v", "p", '"_dP', opts)
-
--- Documentation
-M.show_documentation = function()
-  local filetype = vim.bo.filetype
-  if vim.tbl_contains({ "vim", "help" }, filetype) then
-    vim.cmd("h " .. vim.fn.expand "<cword>")
-  elseif vim.tbl_contains({ "man" }, filetype) then
-    vim.cmd("Man " .. vim.fn.expand "<cword>")
-  else
-    vim.lsp.buf.hover()
-  end
-end
-vim.api.nvim_set_keymap("n", "K", ":lua require('config.keymaps').show_documentation()<CR>", opts)
-
-return M
+-- Note: `gx` (open URL), `K` (hover/help/man), `gc` (comment) and the LSP
+-- `gr*` maps are Neovim defaults now; no custom mappings needed.

@@ -1,18 +1,5 @@
 return {
-  install = {
-    missing = true,
-    colorscheme = { "github-dark-default" }
-  },
-
-  defaults = { lazy = true },
-  performance = {
-    cache = {
-      enabled = true,
-    }
-  },
-
   { "nvim-tree/nvim-web-devicons" },
-  { "echasnovski/mini.icons" },
 
   -- Telescope
   { 'nvim-telescope/telescope-fzf-native.nvim', build = 'make' },
@@ -24,7 +11,6 @@ return {
       "nvim-lua/plenary.nvim",         -- required
       "sindrets/diffview.nvim",        -- optional - Diff integration
       "nvim-telescope/telescope.nvim", -- optional
-      "ibhagwan/fzf-lua",              -- optional
     },
     config = true
   },
@@ -37,38 +23,18 @@ return {
 
   -- LSP
   { "neovim/nvim-lspconfig" },
-  { "williamboman/mason.nvim" },
-  { "williamboman/mason-lspconfig.nvim" },
+  { "mason-org/mason.nvim" },
+  { "mason-org/mason-lspconfig.nvim" },
 
-  -- Autocompletion
+  -- Autocompletion (snippets use core vim.snippet)
   { "hrsh7th/nvim-cmp" },
-  { "hrsh7th/cmp-buffer" },
-  { "hrsh7th/cmp-path" },
-  { "saadparwaiz1/cmp_luasnip" },
   { "hrsh7th/cmp-nvim-lsp" },
-  { "hrsh7th/cmp-nvim-lua" },
-
-  -- Snippets
-  { "L3MON4D3/LuaSnip" },
-  { "rafamadriz/friendly-snippets" },
-  { "ray-x/lsp_signature.nvim" },
-  { "b0o/SchemaStore.nvim" },
-
-  -- cmp plugins
-  { "hrsh7th/cmp-cmdline" }, -- cmdline completions
-  { "onsails/lspkind.nvim"},
-  { "zbirenbaum/copilot-cmp" }, -- copilot cmp
+  { "onsails/lspkind.nvim" },
 
   -- Golang
   { 'crispgm/nvim-go' },
-  { 'vrischmann/tree-sitter-templ'},
 
   -- Java
   { "mfussenegger/nvim-jdtls" },
 
-  -- Python
-  --{ "geg2102/nvim-python-repl" }, -- replaced with iron.nvim
-
-  -- Undotree
-  { "mbbill/undotree" },
 }

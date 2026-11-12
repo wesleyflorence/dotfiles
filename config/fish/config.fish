@@ -34,13 +34,6 @@ if status is-interactive
   alias fp fzf-find-project
   alias frg fzf-rg
 
-  # Aider
-  alias aider 'aider --config ~/dotfiles/config/aider/.aider.conf.yml'
-
-  # Github Copilot
-  abbr ghcs 'gh copilot suggest'
-  abbr ghce 'gh copilot explain'
-
   # ls (eza)
   abbr ls 'eza'
   abbr ll 'eza -al'

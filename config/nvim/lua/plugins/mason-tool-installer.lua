@@ -2,7 +2,7 @@
 -- This is a backup if Homebrew packages aren't installed
 return {
   "WhoIsSethDaniel/mason-tool-installer.nvim",
-  dependencies = { "williamboman/mason.nvim" },
+  dependencies = { "mason-org/mason.nvim" },
   opts = {
     ensure_installed = {
       -- Formatters (stylua via Homebrew, not Mason)

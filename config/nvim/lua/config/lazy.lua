@@ -1,5 +1,5 @@
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
   vim.fn.system({
     "git",
     "clone",
@@ -11,4 +11,14 @@ if not vim.loop.fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
-require("lazy").setup("plugins")
+require("lazy").setup("plugins", {
+  install = {
+    missing = true,
+    colorscheme = { "github_dark" },
+  },
+  rocks = { enabled = false }, -- no plugins need luarocks; silences checkhealth error
+  change_detection = { notify = false },
+  performance = {
+    cache = { enabled = true },
+  },
+})

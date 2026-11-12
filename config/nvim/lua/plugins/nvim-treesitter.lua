@@ -1,51 +1,44 @@
+-- nvim-treesitter `main` branch (the `master` branch is frozen and does not
+-- support Neovim 0.12). Requires the `tree-sitter` CLI to compile parsers.
+local ensure = {
+  "lua", "python", "typescript", "javascript", "tsx", "json", "yaml",
+  "html", "css", "bash", "go", "java", "kotlin", "markdown",
+  "markdown_inline", "vim", "vimdoc", "templ",
+}
+
 return {
   "nvim-treesitter/nvim-treesitter",
-  build = ":TSUpdate", -- Auto-update parsers when plugin updates
+  branch = "main",
+  lazy = false,
+  build = ":TSUpdate",
   config = function()
-    require("nvim-treesitter.configs").setup({
-      -- Auto-install parsers for these languages
-      ensure_installed = {
-        "lua",
-        "python",
-        "typescript",
-        "javascript",
-        "tsx",
-        "json",
-        "yaml",
-        "html",
-        "css",
-        "bash",
-        "go",
-        "java",
-        "kotlin",
-        "markdown",
-        "markdown_inline",
-        "vim",
-        "vimdoc",
-      },
-      auto_install = true, -- Auto-install parsers when opening files
-      sync_install = false,
-      ignore_install = { "phpdoc", "erlang", "org" },
+    local ts = require("nvim-treesitter")
+    ts.install(ensure)
 
-      autopairs = {
-        enable = true,
-      },
-
-      highlight = {
-        enable = true,
-        disable = {}, -- Disable for specific languages if needed
-        additional_vim_regex_highlighting = false, -- Set to false for better performance
-      },
-
-      indent = {
-        enable = true,
-        disable = { "yaml" },
-      },
-
-      context_commentstring = {
-        enable = true,
-        enable_autocmd = false,
-      },
+    local no_indent = { yaml = true }
+    vim.api.nvim_create_autocmd("FileType", {
+      group = vim.api.nvim_create_augroup("user_treesitter", { clear = true }),
+      callback = function(args)
+        local lang = vim.treesitter.language.get_lang(args.match)
+        if not lang then
+          return
+        end
+        local function start()
+          if not pcall(vim.treesitter.start, args.buf, lang) then
+            return false
+          end
+          if not no_indent[lang] then
+            vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
+          return true
+        end
+        -- auto-install missing parsers on first open (old `auto_install = true`)
+        if not start() and vim.tbl_contains(ts.get_available(), lang) then
+          ts.install(lang):await(function()
+            vim.schedule(start)
+          end)
+        end
+      end,
     })
   end,
 }

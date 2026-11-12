@@ -24,10 +24,9 @@ return {
     { "<leader>/", "<cmd>Telescope live_grep theme=ivy<cr>", desc = "Find Text" },
     { "<leader>?", "<cmd>Telescope live_grep_args theme=ivy<cr>", desc = "Find Text with Args" },
     { "<leader>.", "<cmd>Telescope file_browser<cr>", desc = "Find File" },
-    { "<leader>p", "<cmd>lua require('telescope').extensions.projects.projects()<cr>", desc = "Projects" },
     { "<leader>n", "<cmd>lua require('telescope.builtin').find_files({cwd = '~/org'})<cr>", desc = "Org Notes" },
     { "<leader>v", "<cmd>lua require('telescope.builtin').find_files({cwd = '~/vault'})<cr>", desc = "Vault" },
-    { "<leader>u", "<cmd>UndotreeToggle<cr>", desc = "Undo Tree" },
+    { "<leader>u", function() vim.cmd.packadd("nvim.undotree"); vim.cmd("Undotree") end, desc = "Undo Tree" },
     
     -- Git mappings
     { "<leader>gg", "<cmd>lua require 'neogit'.open()<CR>", desc = "Neogit" },
@@ -64,8 +63,8 @@ return {
     { "<leader>lf", "<cmd>lua vim.lsp.buf.format({ async = true })<cr>", desc = "Format" },
     { "<leader>lI", "<cmd>LspInfo<cr>", desc = "Info" },
     { "<leader>lh", "<cmd>lua vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled())<cr>", desc = "Toggle Hints" },
-    { "<leader>lj", "<cmd>lua vim.diagnostic.goto_next({buffer=0})<CR>", desc = "Next Diagnostic" },
-    { "<leader>lk", "<cmd>lua vim.diagnostic.goto_prev({buffer=0})<cr>", desc = "Prev Diagnostic" },
+    { "<leader>lj", "<cmd>lua vim.diagnostic.jump({count = 1, float = true})<CR>", desc = "Next Diagnostic" },
+    { "<leader>lk", "<cmd>lua vim.diagnostic.jump({count = -1, float = true})<cr>", desc = "Prev Diagnostic" },
     { "<leader>ll", "<cmd>lua vim.lsp.codelens.run()<cr>", desc = "CodeLens Action" },
     { "<leader>li", "<cmd>Telescope lsp_implementations<cr>", desc = "Implementations" },
     { "<leader>lr", "<cmd>Telescope lsp_references<cr>", desc = "References" },
@@ -90,8 +89,6 @@ return {
     { "<leader>mc", "<cmd>:lua require('cmp').setup.buffer { enabled = false }<cr>", desc = "Disable Autocomplete" },
     { "<leader>mC", "<cmd>:lua require('cmp').setup.buffer { enabled = true }<cr>", desc = "Enable Autocomplete" },
 
-    -- Visual mode mappings
-    { "<leader>r", "<cmd>lua require('iron.core').visual_send()<cr>", mode = "v", desc = "Send Python Selection" },
   },
   init = function()
     local wk = require("which-key")
@@ -101,6 +98,7 @@ return {
       { "<leader>l", group = "lsp" },
       { "<leader>s", group = "search" },
       { "<leader>m", group = "mod" },
+      { "<leader>i", group = "iron repl" },
     }
   end,
 }

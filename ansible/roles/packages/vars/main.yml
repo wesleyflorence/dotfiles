@@ -10,6 +10,8 @@ cli_packages:
   - bottom
   - glow
   - neovim
+  - tree-sitter-cli # compiles parsers for nvim-treesitter (main branch)
+  - mosh # roaming-friendly ssh for remote sessions (ferry)
   - uv
   - asdf
   - zoxide
@@ -30,8 +32,6 @@ gui_packages:
 
 python_packages:
   - ruff # Python linter and formatter for neovim
-  # - aider-chat
-  # - aider-chat[browser]
 
 bun_packages:
   - "@anthropic-ai/claude-code"

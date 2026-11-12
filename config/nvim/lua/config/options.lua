@@ -1,3 +1,18 @@
+-- Over SSH/mosh, copy via OSC 52 so yanks land on the *client* clipboard
+-- (e.g. the phone). Paste falls back to the unnamed register because many
+-- terminals don't allow OSC 52 reads; use the terminal's own paste instead.
+if vim.env.SSH_CONNECTION then
+  local osc52 = require("vim.ui.clipboard.osc52")
+  local function paste()
+    return { vim.fn.split(vim.fn.getreg(""), "\n"), vim.fn.getregtype("") }
+  end
+  vim.g.clipboard = {
+    name = "OSC 52 (copy only)",
+    copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
+    paste = { ["+"] = paste, ["*"] = paste },
+  }
+end
+
 local options = {
   backup = false,                          -- creates a backup file
   clipboard = "unnamedplus",               -- allows neovim to access the system clipboard
@@ -6,7 +21,7 @@ local options = {
   conceallevel = 1,                        -- so that `` is visible in markdown files
   fileencoding = "utf-8",                  -- the encoding written to a file
   foldmethod = 'expr',                     -- Tree sitter folding
-  foldexpr = 'nvim_treesitter#foldexpr()',
+  foldexpr = 'v:lua.vim.treesitter.foldexpr()',
   foldlevel = 99,                          -- Open files unfolded
   hlsearch = true,                         -- highlight all matches on previous search pattern
   ignorecase = true,                       -- ignore case in search patterns
@@ -46,5 +61,3 @@ for k, v in pairs(options) do
 end
 
 vim.cmd "set whichwrap+=<,>,[,],h,l"
-vim.cmd [[set iskeyword+=-]]
-vim.cmd [[set formatoptions-=cro]] -- TODO: this doesn't seem to work
