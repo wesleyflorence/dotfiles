@@ -4,3 +4,4 @@
 - include_tasks: tmux.yml
 - include_tasks: nvim.yml
 - include_tasks: ghostty.yml
+- include_tasks: herdr.yml

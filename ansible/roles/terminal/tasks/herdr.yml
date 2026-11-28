@@ -1,0 +1,26 @@
+---
+# Herdr app (~/.config/herdr-app): only the files we own. Herdr rewrites its
+# shipped mods, layouts, icons and type files on every start, so leave those alone.
+- name: Ensure Herdr app mods directory exists
+  file:
+    path: "{{ user_home }}/.config/herdr-app/mods"
+    state: directory
+    mode: '0755'
+
+- name: Link Herdr keys.json
+  file:
+    src: "{{ playbook_dir }}/../../config/herdr-app/keys.json"
+    dest: "{{ user_home }}/.config/herdr-app/keys.json"
+    state: link
+    force: yes
+    follow: false
+
+- name: Link Herdr custom mods
+  file:
+    src: "{{ playbook_dir }}/../../config/herdr-app/mods/{{ item }}"
+    dest: "{{ user_home }}/.config/herdr-app/mods/{{ item }}"
+    state: link
+    force: yes
+    follow: false
+  loop:
+    - leader
