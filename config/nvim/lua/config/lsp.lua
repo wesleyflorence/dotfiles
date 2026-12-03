@@ -72,9 +72,7 @@ vim.lsp.config("ruff", {
 })
 
 require("mason").setup({})
-require("mason-lspconfig").setup({
-  ensure_installed = {
-    "gopls",
+local lsp_servers = {
     "cssls",
     "tailwindcss",
     "cssmodules_ls",
@@ -96,7 +94,13 @@ require("mason-lspconfig").setup({
     "eslint",
     "kotlin_language_server",
     "templ",
-  },
+}
+if vim.fn.executable("go") == 1 then
+  table.insert(lsp_servers, "gopls")
+end
+
+require("mason-lspconfig").setup({
+  ensure_installed = lsp_servers,
   automatic_enable = {
     exclude = { "jdtls" }, -- started by ftplugin/java.lua via nvim-jdtls
   },

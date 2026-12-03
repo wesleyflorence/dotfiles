@@ -1,28 +1,33 @@
 -- REPL-driven dev: send code from the buffer to a live REPL (SLIME-style).
 -- Python uses IPython with %autoreload so redefinitions take effect live.
 local function python_repl()
-  -- Prefer the project's venv IPython (has your deps), else global ipython
+  -- Prefer the project's venv IPython (has your deps), else global ipython,
+  -- else an ephemeral one via uv (with ipdb for breakpoint()).
   local venv = vim.fn.getcwd() .. "/.venv/bin/ipython"
-  local cmd = vim.fn.executable(venv) == 1 and venv or "ipython"
-  return {
-    cmd,
+  local cmd
+  if vim.fn.executable(venv) == 1 then
+    cmd = { venv }
+  elseif vim.fn.executable("ipython") == 1 then
+    cmd = { "ipython" }
+  else
+    cmd = { "uv", "run", "--with", "ipython", "--with", "ipdb", "ipython" }
+  end
+  return vim.list_extend(cmd, {
     "--no-autoindent",
     "--no-confirm-exit",
     "--InteractiveShellApp.extensions=autoreload",
     "--InteractiveShellApp.exec_lines=%autoreload 2",
-  }
+  })
 end
 
 return {
   "Vigemus/iron.nvim",
   cmd = { "IronRepl", "IronRestart", "IronFocus", "IronHide", "IronAttach" },
   keys = {
-    -- <leader>r = eval (SLIME/evil muscle memory): paragraph in normal, selection in visual
-    { "<leader>r", function() require("iron.core").send_paragraph() end, desc = "Eval paragraph (def/block)" },
-    { "<leader>r", function() require("iron.core").visual_send() end, mode = "v", desc = "Eval selection" },
-    { "<C-c><C-c>", function() require("iron.core").send_paragraph() end, desc = "Eval paragraph" },
-    { "<C-c><C-c>", function() require("iron.core").visual_send() end, mode = "v", desc = "Eval selection" },
-    -- everything else under <leader>i (iron)
+    -- In-Neovim REPL fallback. <leader>r / <C-c><C-c> belong to the Herdr
+    -- REPL (config/herdr_repl.lua, wired in ftplugin/python.lua).
+    { "<leader>iv", function() require("iron.core").visual_send() end, mode = "v", desc = "Send selection" },
+    { "<leader>ip", function() require("iron.core").send_paragraph() end, desc = "Send paragraph" },
     { "<leader>ii", "<cmd>IronRepl<cr>", desc = "Toggle REPL" },
     { "<leader>iR", "<cmd>IronRestart<cr>", desc = "Restart REPL" },
     { "<leader>if", "<cmd>IronFocus<cr>", desc = "Focus REPL" },

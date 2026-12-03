@@ -32,6 +32,7 @@ gui_packages:
 
 python_packages:
   - ruff # Python linter and formatter for neovim
+  - ipython --with ipdb # Python REPL (herdr repl / iron.nvim); ipdb for breakpoint()
 
 bun_packages:
   - "@anthropic-ai/claude-code"
